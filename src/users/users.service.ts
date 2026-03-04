@@ -13,28 +13,30 @@ export class UsersService {
 
   async create(registerDto: any): Promise<any> {
     try {
-      // 1. Şifreyi Hashle
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(registerDto.password, salt);
 
-      // 2. Hata veren .create() yerine doğrudan obje oluşturuyoruz
-      const userData = {
+      // Buradaki isim: newUser
+      const newUser = this.usersRepository.create({
         username: registerDto.username,
         email: registerDto.email,
         password: hashedPassword,
-        
-      };
+      });
 
-      // 3. .save() içine doğrudan objeyi atıyoruz (create kullanmadan)
-      const savedUser = await this.usersRepository.save(userData as any);
+      // Buradaki isim de newUser olmalı (userData hata verir)
+      const savedUser = await this.usersRepository.save(newUser);
       
-      // 4. Şifreyi objeden ayıkla ve sonucu dön
-      const { password, ...result } = savedUser as any;
-      return result;
+      const { password, ...result } = savedUser;
 
+      return {
+        message: "User created successfully",
+      result: result
+      };
     } catch (error) {
       console.error('--- REGISTER HATASI ---', error.message);
-      throw new InternalServerErrorException('Kayıt başarısız: ' + error.message);
+      throw new InternalServerErrorException('Kayıt işlemi başarısız: ' + error.message);{
+      
+      };
     }
   }
 

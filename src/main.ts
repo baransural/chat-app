@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
+import { TransformInterceptor } from './transform.interceptor';
 
 async function bootstrap() {// 1. FABRİKA ÇALIŞIYOR: NestFactory, senin ana santralin olan AppModule'ü alır
   // ve bütün uygulamayı hafızaya yükleyerek bir "app" objesi oluşturur.
@@ -13,6 +14,7 @@ async function bootstrap() {// 1. FABRİKA ÇALIŞIYOR: NestFactory, senin ana s
   // Eğer kullanıcı şifreyi boş gönderirse veya email formatı yanlışsa, 
   // kodun içine girmeden "Hatalı veri!" diyerek isteği reddeder.
   app.useGlobalPipes(new ValidationPipe()); 
+  app.useGlobalInterceptors(new TransformInterceptor());
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
